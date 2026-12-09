@@ -12,6 +12,7 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(customParseFormat);
 dayjs.tz.setDefault('Asia/Seoul');
+
 import { secretMidnightPartyEvent } from './secretMidnightParty';
 import {
     shaleFinalReportEvent,
@@ -19,6 +20,7 @@ import {
 } from './shaleFinalReport';
 import { hyakayoriSwimsuitEvent } from './HyakayoriSwimsuit';
 import { gentleTheOutsideStrongTheInsideEvent } from './gentleTheOutsideStrongTheInside';
+import { diveIntoOceanEvent } from './diveIntoOcean';
 
 export const AVAILABLE_EVENTS: EventData[] = [
     secretMidnightPartyEvent,
@@ -26,6 +28,7 @@ export const AVAILABLE_EVENTS: EventData[] = [
     shaleFinalReportEvent1Week,
     hyakayoriSwimsuitEvent,
     gentleTheOutsideStrongTheInsideEvent,
+    diveIntoOceanEvent,
 ];
 
 export const DEFAULT_EVENT_ID = shaleFinalReportEvent.id;
