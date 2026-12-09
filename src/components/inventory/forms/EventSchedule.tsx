@@ -17,6 +17,7 @@ const DISPLAY_FORMAT = 'M.D HH:mm';
 type ScheduleRow = {
     id: string;
     name: string;
+    bannerImage?: string;
     live: boolean;
     status: string;
     range: string;
@@ -51,6 +52,7 @@ export const EventSchedule = ({ events }: { events: EventData[] }) => {
                     {
                         id: event.id,
                         name: event.name,
+                        bannerImage: event.bannerImage,
                         live: false,
                         status: `D-${days}`,
                         range,
@@ -63,6 +65,7 @@ export const EventSchedule = ({ events }: { events: EventData[] }) => {
                 {
                     id: event.id,
                     name: event.name,
+                    bannerImage: event.bannerImage,
                     live: true,
                     status: left !== null ? `${left}일 남음` : '진행 중',
                     range,
@@ -78,15 +81,32 @@ export const EventSchedule = ({ events }: { events: EventData[] }) => {
             {rows.map((row) => (
                 <li
                     key={row.id}
-                    className="flex gap-3 py-2.5 first:pt-0 last:pb-0"
+                    className="flex items-center gap-2.5 py-2.5 first:pt-0 last:pb-0"
                 >
-                    <span
-                        aria-hidden
-                        className={cn(
-                            'mt-[7px] size-1.5 shrink-0 rounded-full',
-                            row.live ? 'bg-primary' : 'bg-border-strong'
-                        )}
-                    />
+                    {row.bannerImage ? (
+                        <div className="bg-sunken relative h-8 w-14 shrink-0 overflow-hidden rounded-[5px]">
+                            <img
+                                src={row.bannerImage}
+                                alt=""
+                                aria-hidden
+                                loading="lazy"
+                                decoding="async"
+                                className="size-full object-cover"
+                            />
+                            <span
+                                aria-hidden
+                                className="pointer-events-none absolute inset-0 rounded-[5px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]"
+                            />
+                        </div>
+                    ) : (
+                        <span
+                            aria-hidden
+                            className={cn(
+                                'size-1.5 shrink-0 rounded-full',
+                                row.live ? 'bg-primary' : 'bg-border-strong'
+                            )}
+                        />
+                    )}
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-[13px] leading-5 font-medium">
                             {row.name}
@@ -97,10 +117,19 @@ export const EventSchedule = ({ events }: { events: EventData[] }) => {
                     </div>
                     <span
                         className={cn(
-                            'tabular shrink-0 text-xs leading-5 font-medium',
+                            'tabular flex shrink-0 items-center gap-1.5 text-xs leading-5 font-medium',
                             row.live ? 'text-primary' : 'text-muted-foreground'
                         )}
                     >
+                        {row.bannerImage && (
+                            <span
+                                aria-hidden
+                                className={cn(
+                                    'size-1.5 rounded-full',
+                                    row.live ? 'bg-primary' : 'bg-border-strong'
+                                )}
+                            />
+                        )}
                         {row.status}
                     </span>
                 </li>

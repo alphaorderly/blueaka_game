@@ -21,6 +21,13 @@ import {
 import { hyakayoriSwimsuitEvent } from './HyakayoriSwimsuit';
 import { gentleTheOutsideStrongTheInsideEvent } from './gentleTheOutsideStrongTheInside';
 import { diveIntoOceanEvent } from './diveIntoOcean';
+import {
+    getEventBannerImage,
+    getObjectImage,
+    withEventAssets,
+} from '../eventAssets';
+
+export { getEventBannerImage, getObjectImage };
 
 export const AVAILABLE_EVENTS: EventData[] = [
     secretMidnightPartyEvent,
@@ -29,7 +36,7 @@ export const AVAILABLE_EVENTS: EventData[] = [
     hyakayoriSwimsuitEvent,
     gentleTheOutsideStrongTheInsideEvent,
     diveIntoOceanEvent,
-];
+].map(withEventAssets);
 
 export const DEFAULT_EVENT_ID = shaleFinalReportEvent.id;
 

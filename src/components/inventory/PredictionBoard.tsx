@@ -1,5 +1,6 @@
 import type {
     GridPosition,
+    InventoryObject,
     PlacedObject,
     PlacementMode,
     ProbabilityCell,
@@ -12,7 +13,7 @@ import {
 } from '@/utils/inventory/gridUtils';
 import { GRID_HEIGHT, GRID_WIDTH } from '@/consts/inventory-management/events';
 import { cn } from '@/lib/utils';
-import { Board, ObjectBlock } from './board/Board';
+import { Board, ObjectBlock, ObjectSprite } from './board/Board';
 import { cellName, gridArea } from './board/boardUtils';
 
 interface PredictionBoardProps {
@@ -21,6 +22,8 @@ interface PredictionBoardProps {
     secondHighestCells: ProbabilityCell[];
     openedCells: GridPosition[];
     placedObjects: PlacedObject[];
+    objects: InventoryObject[];
+    selectedObjectIndex: number;
     previewCells: GridPosition[];
     placementMode: PlacementMode;
     objectTypeColors: { [objectIndex: number]: ObjectTypeColor };
@@ -48,6 +51,8 @@ export const PredictionBoard = ({
     secondHighestCells,
     openedCells,
     placedObjects,
+    objects,
+    selectedObjectIndex,
     previewCells,
     placementMode,
     objectTypeColors,
@@ -90,7 +95,9 @@ export const PredictionBoard = ({
                 className={cn(
                     'tabular relative flex aspect-square min-w-0 items-center justify-center rounded-[5px] text-[10px] font-medium outline-none sm:text-xs',
                     'transition-[background-color,box-shadow,color] duration-150',
-                    'focus-visible:ring-primary focus-visible:z-30 focus-visible:ring-2',
+                    !occupied || isPlacing
+                        ? 'focus-visible:ring-primary focus-visible:z-30 focus-visible:ring-2'
+                        : 'pointer-events-none',
                     isPlacing ? 'cursor-crosshair' : 'cursor-pointer',
                     occupied && !isPlacing && 'cursor-default',
                     opened
@@ -134,6 +141,11 @@ export const PredictionBoard = ({
               }
             : null;
 
+    const previewImage =
+        selectedObjectIndex >= 0
+            ? objects[selectedObjectIndex]?.image
+            : undefined;
+
     return (
         <Board
             onMouseLeave={onPreviewClear}
@@ -153,6 +165,7 @@ export const PredictionBoard = ({
                     width={obj.width}
                     height={obj.height}
                     color={objectTypeColors[obj.objectIndex]}
+                    image={objects[obj.objectIndex]?.image}
                     label={obj.objectIndex + 1}
                     className={cn(
                         'transition-[box-shadow,opacity] duration-150',
@@ -169,7 +182,7 @@ export const PredictionBoard = ({
                 <div
                     aria-hidden
                     className={cn(
-                        'pointer-events-none z-20 rounded-[5px] border-2 border-dashed',
+                        'pointer-events-none relative z-20 overflow-hidden rounded-[5px] border-2 border-dashed',
                         previewValid
                             ? 'border-primary bg-primary/15'
                             : 'border-destructive bg-destructive/15'
@@ -180,7 +193,20 @@ export const PredictionBoard = ({
                         previewBounds.w,
                         previewBounds.h
                     )}
-                />
+                >
+                    {previewImage && (
+                        <ObjectSprite
+                            image={previewImage}
+                            width={previewBounds.w}
+                            height={previewBounds.h}
+                            className={cn(
+                                previewValid
+                                    ? 'opacity-75'
+                                    : 'opacity-45 grayscale'
+                            )}
+                        />
+                    )}
+                </div>
             )}
         </Board>
     );

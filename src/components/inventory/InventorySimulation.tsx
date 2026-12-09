@@ -16,7 +16,7 @@ import { GRID_HEIGHT, GRID_WIDTH } from '@/consts/inventory-management/events';
 import { Button } from '@/components/ui/button';
 import { Panel, PanelBody, PanelHeader } from '@/components/ui/panel';
 import { cn } from '@/lib/utils';
-import { Board, ObjectBlock, ShapeGlyph } from './board/Board';
+import { Board, ObjectBlock, ObjectSprite, ShapeGlyph } from './board/Board';
 import {
     cellName,
     gridArea,
@@ -245,8 +245,12 @@ export const InventorySimulation = ({
                                 })
                             )}
 
-                            {hiddenObjects.map((obj) =>
-                                obj.found ? (
+                            {hiddenObjects.map((obj) => {
+                                const objImage =
+                                    currentCaseOption.objects[obj.objectIndex]
+                                        ?.image;
+
+                                return obj.found ? (
                                     <ObjectBlock
                                         key={obj.id}
                                         x={obj.startX}
@@ -256,6 +260,7 @@ export const InventorySimulation = ({
                                         color={
                                             objectTypeColors[obj.objectIndex]
                                         }
+                                        image={objImage}
                                         label={obj.objectIndex + 1}
                                         className="animate-in fade-in-0 zoom-in-[0.97] duration-200"
                                     />
@@ -263,7 +268,7 @@ export const InventorySimulation = ({
                                     <div
                                         key={obj.id}
                                         aria-hidden
-                                        className="pointer-events-none z-10 rounded-[5px] border-2 border-dashed border-[var(--obj-fg)] p-1.5 text-[11px] leading-none font-semibold text-[var(--obj-fg)] dark:border-[var(--obj-bg-dark)] dark:text-[var(--obj-fg-dark)]"
+                                        className="pointer-events-none relative z-10 overflow-hidden rounded-[5px] border-2 border-dashed border-[var(--obj-fg)] text-[11px] leading-none font-semibold text-[var(--obj-fg)] dark:border-[var(--obj-bg-dark)] dark:text-[var(--obj-fg-dark)]"
                                         style={{
                                             ...gridArea(
                                                 obj.startX,
@@ -278,10 +283,20 @@ export const InventorySimulation = ({
                                             ),
                                         }}
                                     >
-                                        {obj.objectIndex + 1}
+                                        {objImage && (
+                                            <ObjectSprite
+                                                image={objImage}
+                                                width={obj.width}
+                                                height={obj.height}
+                                                className="opacity-55"
+                                            />
+                                        )}
+                                        <span className="absolute top-1 left-1 z-10">
+                                            {obj.objectIndex + 1}
+                                        </span>
                                     </div>
-                                ) : null
-                            )}
+                                ) : null;
+                            })}
                         </Board>
                     </div>
                 </div>
@@ -309,7 +324,7 @@ export const InventorySimulation = ({
                                     <span
                                         className={cn(
                                             objectColorClass,
-                                            'tabular flex size-6 shrink-0 items-center justify-center rounded-[5px] text-[11px] font-semibold'
+                                            'tabular flex size-5 shrink-0 items-center justify-center rounded-[4px] text-[11px] font-semibold'
                                         )}
                                         style={objectColorVars(
                                             objectTypeColors[index]
@@ -317,9 +332,22 @@ export const InventorySimulation = ({
                                     >
                                         {index + 1}
                                     </span>
-                                    <span className="text-muted-foreground flex w-9 shrink-0 justify-center">
-                                        <ShapeGlyph w={obj.w} h={obj.h} />
-                                    </span>
+                                    {obj.image ? (
+                                        <span className="bg-sunken flex h-9 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[5px] p-0.5 ring-1 ring-black/6 dark:ring-white/10">
+                                            <img
+                                                src={obj.image.src}
+                                                alt=""
+                                                aria-hidden
+                                                loading="lazy"
+                                                decoding="async"
+                                                className="size-full object-contain drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]"
+                                            />
+                                        </span>
+                                    ) : (
+                                        <span className="text-muted-foreground flex w-9 shrink-0 justify-center">
+                                            <ShapeGlyph w={obj.w} h={obj.h} />
+                                        </span>
+                                    )}
                                     <span className="tabular text-[13px] font-medium">
                                         {obj.w}×{obj.h}
                                     </span>

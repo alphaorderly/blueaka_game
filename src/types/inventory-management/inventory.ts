@@ -1,8 +1,15 @@
+export interface ObjectImage {
+    src: string;
+    naturalW: number;
+    naturalH: number;
+}
+
 export interface InventoryObject {
     w: number;
     h: number;
     count: number;
     totalCount: number;
+    image?: ObjectImage;
 }
 
 export interface CaseOption {
@@ -15,6 +22,7 @@ export interface EventData {
     id: string;
     name: string;
     description?: string;
+    bannerImage?: string;
     /** KST-based datetime string, e.g., "YYYY-MM-DD HH:mm" */
     startDate?: string | null;
     /** KST-based datetime string, e.g., "YYYY-MM-DD HH:mm" */

@@ -354,6 +354,15 @@ const InventoryDashboard = () => {
                                     >
                                         {probabilityFilter! + 1}
                                     </span>
+                                    {filteredObject.image && (
+                                        <img
+                                            src={filteredObject.image.src}
+                                            alt=""
+                                            aria-hidden
+                                            decoding="async"
+                                            className="h-5 w-6 shrink-0 object-contain"
+                                        />
+                                    )}
                                     <span className="tabular">
                                         {filteredObject.w}×{filteredObject.h}
                                     </span>
@@ -418,6 +427,10 @@ const InventoryDashboard = () => {
                             secondHighestCells={secondHighestCells}
                             openedCells={openedCells}
                             placedObjects={placedObjects}
+                            objects={currentObjects}
+                            selectedObjectIndex={
+                                isPlacing ? selectedObjectIndex : -1
+                            }
                             previewCells={previewCells}
                             placementMode={placementMode}
                             objectTypeColors={objectTypeColors}
@@ -474,6 +487,18 @@ const InventoryDashboard = () => {
                                 >
                                     {placed.objectIndex + 1}
                                 </span>
+                                {currentObjects[placed.objectIndex]?.image && (
+                                    <img
+                                        src={
+                                            currentObjects[placed.objectIndex]
+                                                .image!.src
+                                        }
+                                        alt=""
+                                        aria-hidden
+                                        decoding="async"
+                                        className="h-4 w-5 shrink-0 object-contain"
+                                    />
+                                )}
                                 <span className="tabular font-medium">
                                     {cellName(placed.startX, placed.startY)}
                                 </span>

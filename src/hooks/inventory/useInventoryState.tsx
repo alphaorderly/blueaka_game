@@ -9,6 +9,7 @@ import {
 import {
     AVAILABLE_EVENTS,
     getDefaultEvent,
+    getObjectImage,
 } from '@/consts/inventory-management/events';
 import { InventoryStateContext } from './InventoryStateContext';
 
@@ -80,7 +81,23 @@ const loadPersistedState = (): Partial<InventoryState> => {
             }
 
             if (Array.isArray(parsed.caseOptions)) {
-                validState.caseOptions = parsed.caseOptions;
+                const eventId =
+                    typeof parsed.selectedEvent === 'string'
+                        ? parsed.selectedEvent
+                        : defaultEvent.id;
+                validState.caseOptions = (
+                    parsed.caseOptions as CaseOption[]
+                ).map((caseOption) => ({
+                    ...caseOption,
+                    objects: Array.isArray(caseOption.objects)
+                        ? caseOption.objects.map((obj) => ({
+                              ...obj,
+                              image:
+                                  obj.image ??
+                                  getObjectImage(eventId, obj.w, obj.h),
+                          }))
+                        : [],
+                }));
             }
 
             if (Array.isArray(parsed.openedCells)) {

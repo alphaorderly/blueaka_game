@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { GRID_HEIGHT, GRID_WIDTH } from '@/consts/inventory-management/events';
+import type { ObjectImage } from '@/types/inventory-management/inventory';
 import type { ObjectTypeColor } from '@/utils/inventory/colorUtils';
 import { cn } from '@/lib/utils';
 import {
@@ -49,12 +50,69 @@ export const Board = ({ children, className, style, ...props }: BoardProps) => {
     );
 };
 
+interface ObjectSpriteProps {
+    image: ObjectImage;
+    width: number;
+    height: number;
+    alt?: string;
+    className?: string;
+}
+
+/** Renders an event treasure sprite fitted to a width×height cell box, rotating 90° when needed. */
+export const ObjectSprite = ({
+    image,
+    width,
+    height,
+    alt = '',
+    className,
+}: ObjectSpriteProps) => {
+    const needsRotate =
+        image.naturalW !== image.naturalH &&
+        image.naturalW > image.naturalH !== width > height;
+
+    if (needsRotate) {
+        return (
+            <img
+                src={image.src}
+                alt={alt}
+                aria-hidden={alt === ''}
+                draggable={false}
+                decoding="async"
+                className={cn(
+                    'pointer-events-none absolute top-1/2 left-1/2 max-w-none object-contain p-0.5 select-none',
+                    className
+                )}
+                style={{
+                    width: `${(height / width) * 100}%`,
+                    height: `${(width / height) * 100}%`,
+                    transform: 'translate(-50%, -50%) rotate(90deg)',
+                }}
+            />
+        );
+    }
+
+    return (
+        <img
+            src={image.src}
+            alt={alt}
+            aria-hidden={alt === ''}
+            draggable={false}
+            decoding="async"
+            className={cn(
+                'pointer-events-none absolute inset-0 size-full object-contain p-0.5 select-none',
+                className
+            )}
+        />
+    );
+};
+
 interface ObjectBlockProps {
     x: number;
     y: number;
     width: number;
     height: number;
     color?: ObjectTypeColor;
+    image?: ObjectImage;
     label?: ReactNode;
     className?: string;
 }
@@ -66,9 +124,43 @@ export const ObjectBlock = ({
     width,
     height,
     color,
+    image,
     label,
     className,
 }: ObjectBlockProps) => {
+    if (image) {
+        return (
+            <div
+                aria-hidden
+                className={cn(
+                    'pointer-events-none relative z-10 overflow-hidden rounded-[5px] bg-[color-mix(in_oklab,var(--obj-bg,var(--sunken))_52%,transparent)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] dark:bg-[color-mix(in_oklab,var(--obj-bg-dark,var(--sunken))_48%,transparent)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]',
+                    className
+                )}
+                style={{
+                    ...gridArea(x, y, width, height),
+                    ...objectColorVars(color),
+                }}
+            >
+                <ObjectSprite
+                    image={image}
+                    width={width}
+                    height={height}
+                    className="drop-shadow-[0_1px_2px_rgb(0_0_0/0.24)]"
+                />
+                {label !== undefined && (
+                    <span
+                        className={cn(
+                            objectColorClass,
+                            'tabular absolute top-1 left-1 z-10 flex size-4 items-center justify-center rounded-[3px] text-[10px] leading-none font-semibold shadow-xs ring-1 ring-black/10 dark:ring-white/15'
+                        )}
+                    >
+                        {label}
+                    </span>
+                )}
+            </div>
+        );
+    }
+
     return (
         <div
             aria-hidden

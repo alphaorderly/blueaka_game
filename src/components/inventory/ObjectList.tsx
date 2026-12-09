@@ -51,15 +51,28 @@ export const ObjectList = ({
                             <span
                                 className={cn(
                                     objectColorClass,
-                                    'tabular flex size-6 shrink-0 items-center justify-center rounded-[5px] text-[11px] font-semibold'
+                                    'tabular flex size-5 shrink-0 items-center justify-center rounded-[4px] text-[11px] font-semibold'
                                 )}
                                 style={objectColorVars(colors[index])}
                             >
                                 {index + 1}
                             </span>
-                            <span className="text-muted-foreground flex w-9 shrink-0 justify-center">
-                                <ShapeGlyph w={obj.w} h={obj.h} />
-                            </span>
+                            {obj.image ? (
+                                <span className="bg-sunken flex h-9 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[5px] p-0.5 ring-1 ring-black/6 dark:ring-white/10">
+                                    <img
+                                        src={obj.image.src}
+                                        alt=""
+                                        aria-hidden
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="size-full object-contain drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]"
+                                    />
+                                </span>
+                            ) : (
+                                <span className="text-muted-foreground flex w-9 shrink-0 justify-center">
+                                    <ShapeGlyph w={obj.w} h={obj.h} />
+                                </span>
+                            )}
                             <span className="tabular text-[13px] font-medium">
                                 {obj.w}×{obj.h}
                             </span>

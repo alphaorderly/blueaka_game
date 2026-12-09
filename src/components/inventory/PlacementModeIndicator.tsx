@@ -48,7 +48,27 @@ export const InventoryPlacementIndicator = ({
             >
                 {selectedObjectIndex + 1}
             </span>
-            <ShapeGlyph w={w} h={h} className="opacity-90" />
+            {current.image ? (
+                <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[4px] bg-white/15 p-0.5">
+                    <img
+                        src={current.image.src}
+                        alt=""
+                        aria-hidden
+                        draggable={false}
+                        decoding="async"
+                        className={cn(
+                            'size-full object-contain drop-shadow-[0_1px_1px_rgb(0_0_0/0.25)] transition-transform duration-150',
+                            current.image.naturalW !== current.image.naturalH &&
+                                current.image.naturalW >
+                                    current.image.naturalH !==
+                                    w > h &&
+                                'rotate-90'
+                        )}
+                    />
+                </span>
+            ) : (
+                <ShapeGlyph w={w} h={h} className="opacity-90" />
+            )}
             <span className="tabular text-[13px] font-semibold">
                 {w}×{h}
             </span>
